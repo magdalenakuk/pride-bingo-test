@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enxoo Pride Bingo 🌈</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --r: #FF4D6D;
+    --o: #FF9900;
+    --y: #FFD60A;
+    --g: #2DC653;
+    --b: #4895EF;
+    --v: #C77DFF;
+    --bg: #0A0A14;
+    --surface: #12121F;
+    --surface2: #1A1A2E;
+    --border: rgba(255,255,255,0.08);
+    --text: #F0F0FF;
+    --muted: rgba(240,240,255,0.45);
+    --cell-size: min(17vw, 100px);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* ── BACKGROUND BLOBS ── */
+  .bg-blobs {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+  }
+  .blob {
+    position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.15;
+    animation: drift 20s ease-in-out infinite alternate;
+  }
+  .blob-1 { width: 500px; height: 500px; background: var(--v); top: -100px; left: -100px; animation-delay: 0s; }
+  .blob-2 { width: 400px; height: 400px; background: var(--b); bottom: -80px; right: -80px; animation-delay: -7s; }
+  .blob-3 { width: 300px; height: 300px; background: var(--r); top: 40%; left: 30%; animation-delay: -14s; }
+
+  @keyframes drift {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(40px, 30px) scale(1.1); }
+  }
+
+  /* ── LAYOUT ── */
+  .container {
+    position: relative; z-index: 1;
+    max-width: 620px; margin: 0 auto;
+    padding: 32px 16px 64px;
+    display: flex; flex-direction: column; align-items: center; gap: 28px;
+  }
+
+  /* ── HEADER ── */
+  .header { text-align: center; }
+
+  .logo-row {
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    margin-bottom: 6px;
+  }
+
+  .rainbow-bar {
+    height: 4px; width: 60px; border-radius: 2px;
+    background: linear-gradient(90deg, var(--r), var(--o), var(--y), var(--g), var(--b), var(--v));
+  }
+
+  .logo-flag { font-size: 2rem; }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 6vw, 2.8rem);
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--r) 0%, var(--o) 20%, var(--y) 40%, var(--g) 60%, var(--b) 80%, var(--v) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .subtitle {
+    font-size: 0.88rem; color: var(--muted); margin-top: 6px;
+    letter-spacing: 0.08em; text-transform: uppercase;
+  }
+
+  /* ── NAME INPUT ── */
+  .name-section {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 24px;
+    display: flex; gap: 12px; align-items: center;
+    transition: border-color 0.3s;
+  }
+  .name-section:focus-within { border-color: rgba(199,125,255,0.5); }
+
+  .name-emoji { font-size: 1.5rem; flex-shrink: 0; }
+
+  .name-input {
+    flex: 1;
+    background: transparent;
+    border: none; outline: none;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    placeholder-color: var(--muted);
+  }
+  .name-input::placeholder { color: var(--muted); }
+
+  .btn-new-card {
+    background: linear-gradient(135deg, var(--v), var(--b));
+    border: none; border-radius: 10px;
+    color: #fff; font-family: 'Syne', sans-serif;
+    font-size: 0.8rem; font-weight: 700;
+    padding: 9px 16px; cursor: pointer;
+    letter-spacing: 0.04em; white-space: nowrap;
+    transition: opacity 0.2s, transform 0.15s;
+  }
+  .btn-new-card:hover { opacity: 0.85; transform: scale(1.04); }
+
+  /* ── STATS ROW ── */
+  .stats-row {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 10px;
+    text-align: center;
+    transition: border-color 0.3s;
+  }
+
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.8rem; font-weight: 800;
+    background: linear-gradient(135deg, var(--b), var(--v));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .stat-label { font-size: 0.72rem; color: var(--muted); margin-top: 2px; letter-spacing: 0.05em; text-transform: uppercase; }
+
+  /* ── BINGO GRID ── */
+  .grid-wrap { width: 100%; }
+
+  .grid-header {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+    margin-bottom: 6px;
+  }
+
+  .grid-letter {
+    text-align: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem; font-weight: 800;
+    padding: 6px 0;
+  }
+
+  .grid-letter:nth-child(1) { color: var(--r); }
+  .grid-letter:nth-child(2) { color: var(--o); }
+  .grid-letter:nth-child(3) { color: var(--y); }
+  .grid-letter:nth-child(4) { color: var(--g); }
+  .grid-letter:nth-child(5) { color: var(--b); }
+
+  .bingo-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+
+  .cell {
+    aspect-ratio: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; padding: 6px;
+    cursor: pointer;
+    position: relative; overflow: hidden;
+    transition: transform 0.15s, border-color 0.2s, background 0.2s;
+    user-select: none;
+  }
+
+  .cell:hover:not(.free) {
+    transform: scale(1.05);
+    border-color: rgba(199,125,255,0.5);
+    background: var(--surface2);
+  }
+
+  .cell.free {
+    background: linear-gradient(135deg, #0d2b1a, #1a1a0d);
+    border-color: rgba(45,198,83,0.4);
+    cursor: default;
+  }
+
+  .cell.done {
+    background: var(--surface2);
+    border-color: transparent;
+  }
+
+  .cell.done::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(72,149,239,0.15), rgba(199,125,255,0.15));
+    border-radius: inherit;
+  }
+
+  .cell.bingo-line {
+    animation: bingoFlash 0.6s ease-out;
+  }
+
+  @keyframes bingoFlash {
+    0% { transform: scale(1); }
+    30% { transform: scale(1.12); }
+    60% { transform: scale(0.96); }
+    100% { transform: scale(1); }
+  }
+
+  .cell-emoji {
+    font-size: clamp(1.1rem, 3.5vw, 1.6rem);
+    line-height: 1; position: relative; z-index: 1;
+    transition: transform 0.2s;
+  }
+
+  .cell:hover .cell-emoji { transform: scale(1.1); }
+
+  .cell-label {
+    font-size: clamp(0.42rem, 1.1vw, 0.55rem);
+    color: var(--muted); margin-top: 3px;
+    line-height: 1.2; position: relative; z-index: 1;
+    transition: color 0.2s;
+  }
+
+  .cell.done .cell-label { color: rgba(199,125,255,0.8); }
+
+  .cell-check {
+    position: absolute; top: 4px; right: 5px;
+    font-size: 0.6rem; opacity: 0;
+    transition: opacity 0.3s; z-index: 2;
+  }
+
+  .cell.done .cell-check { opacity: 1; }
+
+  /* ── BINGO BANNER ── */
+  .bingo-banner {
+    display: none; width: 100%;
+    background: linear-gradient(135deg, var(--surface), var(--surface2));
+    border: 1px solid rgba(255,214,10,0.4);
+    border-radius: 16px; padding: 20px 24px;
+    text-align: center;
+    animation: slideIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  .bingo-banner.show { display: block; }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-12px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .bingo-banner h2 {
+    font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800;
+    background: linear-gradient(90deg, var(--y), var(--o));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .bingo-banner p { color: var(--muted); font-size: 0.88rem; margin-top: 6px; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7); z-index: 100;
+    align-items: center; justify-content: center;
+    padding: 20px;
+    backdrop-filter: blur(8px);
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 20px;
+    padding: 32px 28px;
+    max-width: 380px; width: 100%;
+    text-align: center;
+    animation: modalIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.88) translateY(20px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .modal-emoji { font-size: 3rem; margin-bottom: 12px; display: block; }
+
+  .modal-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem; font-weight: 700;
+    margin-bottom: 10px; line-height: 1.3;
+  }
+
+  .modal-desc {
+    color: var(--muted); font-size: 0.88rem;
+    line-height: 1.6; margin-bottom: 24px;
+  }
+
+  .modal-actions { display: flex; gap: 10px; justify-content: center; }
+
+  .btn-cancel {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    border-radius: 10px; color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem; padding: 11px 20px;
+    cursor: pointer; transition: background 0.2s;
+  }
+
+  .btn-cancel:hover { background: rgba(255,255,255,0.1); }
+
+  .btn-done {
+    background: linear-gradient(135deg, var(--b), var(--v));
+    border: none; border-radius: 10px;
+    color: #fff; font-family: 'Syne', sans-serif;
+    font-size: 0.9rem; font-weight: 700;
+    padding: 11px 24px; cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+    letter-spacing: 0.03em;
+  }
+
+  .btn-done:hover { opacity: 0.85; transform: scale(1.04); }
+
+  /* ── PROGRESS BAR ── */
+  .progress-wrap {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px; padding: 16px 20px;
+  }
+
+  .progress-label {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .progress-label span:first-child {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.8rem; font-weight: 700;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .progress-pct {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem; font-weight: 800;
+    background: linear-gradient(90deg, var(--b), var(--v));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .progress-track {
+    height: 8px; background: rgba(255,255,255,0.06);
+    border-radius: 999px; overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, var(--r), var(--o), var(--y), var(--g), var(--b), var(--v));
+    transition: width 0.5s cubic-bezier(0.34,1.2,0.64,1);
+  }
+
+  /* ── CONFETTI ── */
+  .confetti-piece {
+    position: fixed; width: 8px; height: 8px;
+    border-radius: 2px; pointer-events: none; z-index: 200;
+    animation: confettiFall linear forwards;
+  }
+
+  @keyframes confettiFall {
+    0% { transform: translate(0, -20px) rotate(0deg); opacity: 1; }
+    100% { transform: translate(var(--tx), 100vh) rotate(var(--rot)); opacity: 0; }
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    color: var(--muted); font-size: 0.75rem;
+    text-align: center; opacity: 0.5;
+  }
+
+  /* ── MOBILE ── */
+  @media (max-width: 400px) {
+    .cell { border-radius: 8px; }
+    .cell-emoji { font-size: 1rem; }
+    .modal { padding: 24px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-blobs">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+</div>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="logo-row">
+      <div class="rainbow-bar"></div>
+      <span class="logo-flag">🏳️‍🌈</span>
+      <div class="rainbow-bar"></div>
+    </div>
+    <h1>Enxoo Pride Bingo</h1>
+    <p class="subtitle">Czerwiec 2025 · #pride-month</p>
+  </header>
+
+  <!-- NAME -->
+  <div class="name-section">
+    <span class="name-emoji">👤</span>
+    <input class="name-input" id="nameInput" type="text" placeholder="Twoje imię (opcjonalnie)..." maxlength="30">
+    <button class="btn-new-card" onclick="newCard()">Nowa karta</button>
+  </div>
+
+  <!-- BINGO BANNER -->
+  <div class="bingo-banner" id="bingoBanner">
+    <h2>🎊 BINGO!</h2>
+    <p id="bingoMsg">Masz 5 w rzędzie! Napisz na <strong>#pride-month</strong> i zgłoś się po nagrodę! 🏆</p>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-num" id="statDone">1</div>
+      <div class="stat-label">Ukończone</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="statBingos">0</div>
+      <div class="stat-label">BINGO 🏆</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="statLeft">24</div>
+      <div class="stat-label">Pozostało</div>
+    </div>
+  </div>
+
+  <!-- GRID -->
+  <div class="grid-wrap">
+    <div class="grid-header">
+      <div class="grid-letter">B</div>
+      <div class="grid-letter">I</div>
+      <div class="grid-letter">N</div>
+      <div class="grid-letter">G</div>
+      <div class="grid-letter">O</div>
+    </div>
+    <div class="bingo-grid" id="bingoGrid"></div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span>Postęp miesiąca</span>
+      <span class="progress-pct" id="progressPct">4%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width:4%"></div>
+    </div>
+  </div>
+
+  <footer class="footer">Enxoo Pride Month 2025 · Zbudowane z 💜</footer>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <span class="modal-emoji" id="modalEmoji">🌈</span>
+    <div class="modal-title" id="modalTitle">Zadanie</div>
+    <div class="modal-desc" id="modalDesc">Opis zadania</div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Anuluj</button>
+      <button class="btn-done" onclick="completeTask()">✅ Ukończone!</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const TASKS = [
+  { emoji:"📚", short:"Książka LGBTQ+", label:"Poleć książkę z LGBTQ+ bohaterem", desc:"Wrzuć rekomendację na #pride-month — powiedz w 1–2 zdaniach dlaczego warto przeczytać!" },
+  { emoji:"🎬", short:"Film lub serial", label:"Obejrzyj film lub serial z LGBTQ+ historią", desc:"Dodaj do kanału tytuł i mini-recenzję bez spoilerów 🍿" },
+  { emoji:"🌈", short:"Tęczowy avatar", label:"Zmień avatar na tęczowy", desc:"Dodaj tęczową ramkę do swojego avatara na Slacku lub LinkedIn na cały czerwiec!" },
+  { emoji:"🤝", short:"Bądź sojusznikiem", label:"Powiedz komuś, że jesteś sojusznikiem/czką", desc:"Napisz bezpośrednio do kolegi lub koleżanki z zespołu słowa wsparcia 💜" },
+  { emoji:"🧠", short:"3 nowe terminy", label:"Naucz się 3 nowych terminów LGBTQ+", desc:"Znajdź definicje 3 pojęć ze słownika LGBTQ+ i podziel się nimi na kanale!" },
+  { emoji:"🎨", short:"Tęczowe biurko", label:"Zrób tęczową dekorację biurka", desc:"Pokaż swoje tęczowe biurko na #pride-month — zdjęcie obowiązkowe! 📸" },
+  { emoji:"💬", short:"Rozmowa 1:1", label:"Weź udział w rozmowie 1:1 o inkluzywności", desc:"Umów się z kimś na 15-minutową rozmowę o tym, co możecie zrobić razem." },
+  { emoji:"📰", short:"Historia Pride", label:"Przeczytaj artykuł o historii Pride", desc:"Podziel się linkiem i 1 ciekawostką, której nie znałeś/aś wcześniej!" },
+  { emoji:"🎵", short:"Playlista Pride", label:"Posłuchaj playlisty Pride", desc:"Stwórz lub podziel się playlistą piosenek LGBTQ+ artystów na kanale! 🎶" },
+  { emoji:"🏳️‍🌈", short:"Post LinkedIn", label:"Wrzuć post wsparcia na LinkedIn", desc:"Pokaż, że Enxoo celebruje Pride! Oznacz firmę i dodaj link na kanale." },
+  { emoji:"❓", short:"Zadaj pytanie", label:"Zadaj odważne pytanie o społeczność LGBTQ+", desc:"Zapytaj na #pride-month — nie ma głupich pytań, są tylko te niezadane! 💜" },
+  { emoji:"🎤", short:"Twoja historia", label:"Podziel się swoją historią", desc:"Anonimowo lub z imieniem — wrzuć krótką historię związaną z Pride na kanale." },
+  { emoji:"⭐", short:"FREE!", label:"FREE — Jesteś w drużynie!", desc:"To pole jest już ukończone — witaj na pokładzie! 🎉", free:true },
+  { emoji:"🗳️", short:"Ankieta", label:"Zagłosuj w ankiecie inkluzywności", desc:"Wypełnij krótką anonimową ankietę o kulturze w Enxoo (link na kanale)." },
+  { emoji:"🌍", short:"Sytuacja na świecie", label:"Dowiedz się o sytuacji LGBTQ+ w innym kraju", desc:"Znajdź 1 kraj, gdzie prawo dopiero się zmienia i podziel się tym na kanale." },
+  { emoji:"💡", short:"Inicjatywa na rok", label:"Zaproponuj inicjatywę na cały rok", desc:"Napisz na kanale 1 pomysł jak Enxoo może być bardziej inkluzywne przez cały rok!" },
+  { emoji:"🤗", short:"Komplement", label:"Wyślij anonimowy komplement komuś z zespołu", desc:"Napisz prywatną wiadomość ze słowami wsparcia — bez okazji, bo tak po prostu 💜" },
+  { emoji:"📷", short:"Tęczowe selfie", label:"Zrób tęczowe selfie", desc:"Wrzuć selfie z tęczowym rekwizytem na #pride-month. Można w grupie! 😄" },
+  { emoji:"🎯", short:"Mikroagresja", label:"Naucz się o mikroagresji", desc:"Znajdź 1 przykład nieświadomej mikroagresji i podziel się jak jej unikać." },
+  { emoji:"🧩", short:"Mini-wydarzenie", label:"Zorganizuj mini-wydarzenie", desc:"Zaproś 3+ osoby na kahoot, lunch lub wirtualne spotkanie o tematyce Pride!" },
+  { emoji:"💜", short:"Wiadomość wsparcia", label:"Napisz wiadomość wsparcia do kolegi/koleżanki", desc:"Wyślij prywatną wiadomość — bez okazji, bo tak po prostu. Ktoś na pewno się ucieszy 💜" },
+  { emoji:"🏅", short:"10 zadań!", label:"Ukończ łącznie 10 zadań bingo", desc:"Zbierz 10 ukończonych pól i zostań Pride Champion Enxoo! 🏆" },
+  { emoji:"🌸", short:"Gadżet Pride", label:"Przynieś tęczowy gadżet do biura", desc:"Kubek, naklejka, pin — pokaż to na zdjęciu na #pride-month!" },
+  { emoji:"🔊", short:"Powiedz głośno", label:"Powiedz to publicznie na firmowym kanale", desc:"Wrzuć wiadomość wsparcia na dowolny firmowy kanał Slacka. Nie czekaj — zacznij tu! 🌈" },
+  { emoji:"🎉", short:"Świętuj!", label:"Świętuj z zespołem!", desc:"Weź udział w firmowym wydarzeniu Pride (live lub online) i daj znać na kanale! 🌈" },
+];
+
+const STORAGE_KEY = "enxoo_pride_bingo_v2";
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) return JSON.parse(saved);
+  } catch(e) {}
+  return { card: shuffleCard(), completed: [12], bingos: 0, name: "" };
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+}
+
+function shuffleCard() {
+  const pool = TASKS.filter((_,i) => i !== 12).map((_,i) => i < 12 ? i : i+1);
+  for (let i = pool.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i+1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  const card = pool.slice(0,24);
+  card.splice(12, 0, 12); // FREE at center
+  return card;
+}
+
+function newCard() {
+  if (state.completed.length > 1) {
+    if (!confirm("Na pewno chcesz nową kartę? Stracisz postęp!")) return;
+  }
+  state = { card: shuffleCard(), completed: [12], bingos: 0, name: document.getElementById("nameInput").value.trim() };
+  saveState();
+  render();
+}
+
+let currentCellIdx = null;
+
+function render() {
+  const grid = document.getElementById("bingoGrid");
+  grid.innerHTML = "";
+
+  const bingoLines = getBingoLines();
+  const winningCells = new Set(bingoLines.flat());
+
+  state.card.forEach((taskIdx, cellPos) => {
+    const task = TASKS[taskIdx];
+    const done = state.completed.includes(cellPos);
+    const isWin = winningCells.has(cellPos);
+
+    const cell = document.createElement("div");
+    cell.className = "cell" + (task.free ? " free" : "") + (done ? " done" : "") + (isWin ? " bingo-line" : "");
+    cell.innerHTML = `
+      <span class="cell-check">✅</span>
+      <span class="cell-emoji">${task.emoji}</span>
+      <span class="cell-label">${task.short}</span>
+    `;
+    if (!task.free) cell.onclick = () => openModal(cellPos);
+    grid.appendChild(cell);
+  });
+
+  updateStats();
+  updateBanner();
+  updateProgress();
+}
+
+function openModal(cellPos) {
+  currentCellIdx = cellPos;
+  const taskIdx = state.card[cellPos];
+  const task = TASKS[taskIdx];
+  document.getElementById("modalEmoji").textContent = task.emoji;
+  document.getElementById("modalTitle").textContent = task.label;
+  document.getElementById("modalDesc").textContent = task.desc;
+  document.getElementById("modalOverlay").classList.add("open");
+}
+
+function closeModal() {
+  document.getElementById("modalOverlay").classList.remove("open");
+  currentCellIdx = null;
+}
+
+function completeTask() {
+  if (currentCellIdx === null) return;
+  if (!state.completed.includes(currentCellIdx)) {
+    state.completed.push(currentCellIdx);
+    saveState();
+  }
+  closeModal();
+
+  const prevBingos = state.bingos;
+  state.bingos = getBingoLines().length;
+  saveState();
+
+  render();
+
+  if (state.bingos > prevBingos) {
+    launchConfetti();
+  }
+}
+
+function getBingoLines() {
+  const lines = [];
+  const done = state.completed;
+
+  for (let r = 0; r < 5; r++) {
+    const row = [0,1,2,3,4].map(c => r*5+c);
+    if (row.every(i => done.includes(i))) lines.push(row);
+  }
+  for (let c = 0; c < 5; c++) {
+    const col = [0,1,2,3,4].map(r => r*5+c);
+    if (col.every(i => done.includes(i))) lines.push(col);
+  }
+  if ([0,6,12,18,24].every(i => done.includes(i))) lines.push([0,6,12,18,24]);
+  if ([4,8,12,16,20].every(i => done.includes(i))) lines.push([4,8,12,16,20]);
+
+  return lines;
+}
+
+function updateStats() {
+  document.getElementById("statDone").textContent = state.completed.length;
+  document.getElementById("statBingos").textContent = state.bingos;
+  document.getElementById("statLeft").textContent = 25 - state.completed.length;
+}
+
+function updateBanner() {
+  const banner = document.getElementById("bingoBanner");
+  if (state.bingos > 0) {
+    banner.classList.add("show");
+    const name = state.name ? ` ${state.name}` : "";
+    document.getElementById("bingoMsg").innerHTML =
+      `Brawo${name}! Masz <strong>${state.bingos} BINGO</strong>! Napisz na <strong>#pride-month</strong> i zgłoś się po nagrodę! 🏆`;
+  } else {
+    banner.classList.remove("show");
+  }
+}
+
+function updateProgress() {
+  const pct = Math.round((state.completed.length / 25) * 100);
+  document.getElementById("progressPct").textContent = pct + "%";
+  document.getElementById("progressFill").style.width = pct + "%";
+}
+
+function launchConfetti() {
+  const colors = ["#FF4D6D","#FF9900","#FFD60A","#2DC653","#4895EF","#C77DFF"];
+  for (let i = 0; i < 60; i++) {
+    setTimeout(() => {
+      const el = document.createElement("div");
+      el.className = "confetti-piece";
+      el.style.cssText = `
+        left: ${Math.random()*100}vw;
+        top: -10px;
+        background: ${colors[Math.floor(Math.random()*colors.length)]};
+        --tx: ${(Math.random()-0.5)*200}px;
+        --rot: ${Math.random()*720}deg;
+        animation-duration: ${1.2+Math.random()*1.5}s;
+        border-radius: ${Math.random() > 0.5 ? "50%" : "2px"};
+      `;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }, i * 30);
+  }
+}
+
+// Close modal on overlay click
+document.getElementById("modalOverlay").addEventListener("click", e => {
+  if (e.target === e.currentTarget) closeModal();
+});
+
+// Close modal on Escape
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeModal();
+});
+
+// Restore name
+document.getElementById("nameInput").value = state.name || "";
+document.getElementById("nameInput").addEventListener("change", e => {
+  state.name = e.target.value.trim();
+  saveState();
+});
+
+render();
+</script>
+</body>
+</html>
